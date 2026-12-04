@@ -5,7 +5,7 @@ import { CrtOverlay } from "@/components/CrtOverlay";
 import { GameIntro } from "@/components/GameIntro";
 
 const KEY = "boot-seen";
-const PLAY_MS = BOOT_T.man + 950;
+const PLAY_MS = BOOT_T.man + 280; // ~1.8s: the last line lands, a beat, then the exit (globals.css failsafe at 3s)
 const FADE_MS = 450; // CRT power-off (globals.css tv-off)
 const INTRO_MS = 1400; // page sections' staggered rise (globals.css), then client navs stop replaying it
 
@@ -45,31 +45,18 @@ export function Boot() {
           pratham
         </p>
         <p className="gi-sub">welcome to night city</p>
-        <p className="gi-load">
-          <i className="gi-spin" /> jacking in
-        </p>
       </div>
       <div className="gi gi-spiderman">
         <p className="gi-title">pratham</p>
         <p className="gi-sub">the amazing edition</p>
-        <p className="gi-load">
-          <i className="gi-spin" /> loading portfolio
-        </p>
       </div>
       <div className="gi gi-minecraft">
         <p className="gi-title">pratham</p>
         <p className="gi-splash">now with homelab!</p>
-        <div className="gi-bar">
-          <p>building terrain</p>
-          <i />
-        </div>
       </div>
       <div className="gi gi-blade">
         <p className="gi-blade-title">pratham</p>
         <p className="gi-sub">daywalker edition</p>
-        <p className="gi-load">
-          <i className="gi-spin" /> loading portfolio
-        </p>
       </div>
       <div className="gi gi-gtav">
         <p className="gi-title">
@@ -82,16 +69,10 @@ export function Boot() {
           <span>tip: type hesoyam in the prompt.</span>
           <span>tip: the homelab is always on. mostly.</span>
         </p>
-        <p className="gi-load">
-          <i className="gi-spin" /> loading portfolio
-        </p>
       </div>
       <div className="gi gi-gtavi">
         <p className="gi-script">Pratham</p>
         <p className="gi-sub">leonida edition</p>
-        <p className="gi-load">
-          <i className="gi-spin" /> loading portfolio
-        </p>
       </div>
       <div className="gi gi-fortnite">
         <p className="gi-bus">

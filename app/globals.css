@@ -127,7 +127,7 @@ a:hover {
 }
 
 .contact-btn {
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
   line-height: 1.4;
   color: var(--amber);
   text-decoration: none;
@@ -279,7 +279,7 @@ a:hover {
 
 .copyright {
   margin-top: 0.6rem;
-  font-size: 0.75rem;
+  font-size: max(12px, 0.75rem);
   color: var(--muted);
 }
 
@@ -458,7 +458,7 @@ html[data-boot] .boot {
   cursor: default;
   overflow: hidden;
   transition: opacity var(--duration-quick) var(--ease-out);
-  animation: boot-failsafe 1ms 7s forwards;
+  animation: boot-failsafe 1ms 3s forwards; /* the intro exits at ~1.8s (Boot.tsx PLAY_MS); this is the backstop */
 }
 
 @keyframes boot-failsafe {
@@ -558,7 +558,7 @@ html[data-boot="out"] .boot {
 @media (max-width: 640px) {
   html[data-boot] .boot {
     padding: 1.25rem 1rem;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 
@@ -605,8 +605,17 @@ html[data-boot="out"] .boot {
   margin: 1.5rem 0 0.35rem;
 }
 
+/* one family, one size: without this the UA shrinks <code> (the generic monospace quirk) */
+code {
+  font: inherit;
+}
+
 .man-body code {
   color: var(--amber);
+}
+
+.man-body :is(.tc, .dfa, .snippet, pre) + p {
+  margin-top: 0.9rem;
 }
 
 /* code samples: a flat bordered block that scrolls sideways itself, never the page */
@@ -979,7 +988,7 @@ html[data-theme="gtavi"] .cursor-sprite {
   align-items: center;
   gap: 0.9ch;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
   color: var(--muted);
   background: color-mix(in srgb, var(--ink) 85%, transparent);
   border: 1px solid var(--line);
@@ -1171,7 +1180,7 @@ html[data-theme="fortnite"] {
   width: min(720px, calc(100vw - 2rem));
   height: min(460px, calc(100dvh - 4rem)); /* fixed: output scrolls inside instead of the window growing */
   padding: 0;
-  font-size: 0.875rem;
+  font-size: max(12px, 0.875rem);
   color: var(--text);
   background: var(--ink);
   border: 1px solid var(--line);
@@ -1206,7 +1215,7 @@ html[data-theme="fortnite"] {
   justify-content: space-between;
   gap: 2ch;
   padding: 0.5rem 1.25rem;
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
   color: var(--muted);
   background: var(--panel);
   border-bottom: 1px solid var(--line);
@@ -1269,7 +1278,7 @@ html[data-theme="fortnite"] {
 
 .term-hint {
   padding: 0 1.25rem 0.65rem;
-  font-size: 0.78rem;
+  font-size: max(12px, 0.78rem);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1309,13 +1318,13 @@ html[data-theme="fortnite"] {
 /* size the text here, not on .rail: --measure is in ch, and ch follows the element's own font size,
    so a smaller .rail would place itself against a narrower page and overlap it */
 .rail > * {
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
 }
 
 .rail-label {
   text-transform: uppercase;
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
   letter-spacing: 0.04em;
   margin-bottom: 0.5rem;
 }
@@ -1377,7 +1386,7 @@ html[data-theme="fortnite"] {
   border: 1px solid var(--line);
   color: var(--amber);
   padding: 0.3rem 0.7rem;
-  font-size: 0.85rem;
+  font-size: max(12px, 0.85rem);
 }
 
 .admin-why {
@@ -1674,7 +1683,7 @@ html[data-theme="fortnite"] {
 
 .clock-meta {
   margin-top: 0.35rem;
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
 }
 
 .clock-text {
@@ -1718,7 +1727,7 @@ html[data-theme] .gi-scene {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  animation: gi-in 900ms var(--ease-smooth-out) both;
+  animation: gi-in var(--duration-slow) var(--ease-smooth-out) both;
 }
 
 html[data-theme="matrix"] .gi-matrix,
@@ -1752,34 +1761,6 @@ html[data-theme] .boot .skip-hint {
   }
 }
 
-/* shared: GTA-style loading spinner, bottom right */
-.gi-load {
-  position: absolute;
-  right: 2rem;
-  bottom: 3.5rem; /* clears the dock */
-  display: flex;
-  align-items: center;
-  gap: 1ch;
-  padding: 0.25rem 0.7rem;
-  color: #fff;
-  background: rgb(0 0 0 / 0.6);
-}
-
-.gi-spin {
-  width: 18px;
-  height: 18px;
-  border: 3px solid rgb(255 255 255 / 0.25);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: gi-spin 900ms linear infinite;
-}
-
-@keyframes gi-spin {
-  to {
-    rotate: 1turn;
-  }
-}
-
 /* los santos: loading-screen title bottom left, rotating tips */
 .gi-gtav .gi-title {
   position: absolute;
@@ -1792,7 +1773,7 @@ html[data-theme] .boot .skip-hint {
   color: #fff;
   transform: skewX(-6deg);
   text-shadow: 4px 4px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-  animation: gi-title 900ms var(--ease-smooth-out) 250ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 100ms both;
 }
 
 .gi-tips {
@@ -1810,28 +1791,16 @@ html[data-theme] .boot .skip-hint {
 .gi-tips span {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  animation: gi-tip 1.8s ease both;
+  animation: gi-tip var(--duration-slow) ease 200ms both;
 }
 
-.gi-tips span:nth-child(2) {
-  animation-delay: 1.8s;
-}
-
-.gi-tips span:nth-child(3) {
-  animation-delay: 3.6s;
-  animation-fill-mode: backwards;
-  animation-name: gi-tip-last;
+/* the intro is ~2s now: one tip, not a rotation */
+.gi-tips span + span {
+  display: none;
 }
 
 @keyframes gi-tip {
-  0%, 100% { opacity: 0; }
-  15%, 85% { opacity: 1; }
-}
-
-@keyframes gi-tip-last {
-  0% { opacity: 0; }
-  15%, 100% { opacity: 1; }
+  from { opacity: 0; }
 }
 
 @keyframes gi-title {
@@ -1855,7 +1824,7 @@ html[data-theme] .boot .skip-hint {
   color: #fff0fa;
   text-shadow: 0 0 6px #ff4f9a, 0 0 22px #ff4f9a, 0 0 48px #ff8a5c;
   transform: rotate(-6deg);
-  animation: gi-neon 2.4s steps(1) both;
+  animation: gi-neon 1s steps(1) both;
 }
 
 .gi-gtavi .gi-sub {
@@ -1866,7 +1835,7 @@ html[data-theme] .boot .skip-hint {
   text-transform: uppercase;
   color: #fff;
   background: rgb(18 9 28 / 0.7);
-  animation: gi-title 900ms var(--ease-smooth-out) 600ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 250ms both;
 }
 
 /* neon tube flickering on */
@@ -1897,17 +1866,15 @@ html[data-theme] .boot .skip-hint {
 }
 
 .gi-count::after {
-  content: "5";
+  content: "3";
   color: #ffe03a;
-  animation: gi-count 5s steps(1, end) forwards;
+  animation: gi-count 1.6s steps(1, end) forwards;
 }
 
 @keyframes gi-count {
-  0% { content: "5"; }
-  20% { content: "4"; }
-  40% { content: "3"; }
-  60% { content: "2"; }
-  80% { content: "1"; }
+  0% { content: "3"; }
+  33% { content: "2"; }
+  66% { content: "1"; }
   100% { content: "go"; }
 }
 
@@ -1920,7 +1887,7 @@ html[data-theme] .boot .skip-hint {
   color: #ffe03a;
   transform: skewX(-8deg) rotate(-3deg);
   text-shadow: 0 6px 0 #16307e, 4px 4px 0 #0a1440, -3px -3px 0 #0a1440, 3px -3px 0 #0a1440, -3px 3px 0 #0a1440;
-  animation: gi-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 300ms both;
+  animation: gi-pop var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
 }
 
 .gi-fortnite .gi-sub {
@@ -1972,7 +1939,7 @@ html[data-theme="blade"] .gi-blade {
   background-clip: text;
   -webkit-background-clip: text;
   filter: drop-shadow(0 4px 0 #000);
-  animation: gi-title 900ms var(--ease-smooth-out) 300ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 100ms both;
 }
 
 .gi-blade-title::after {
@@ -1986,7 +1953,7 @@ html[data-theme="blade"] .gi-blade {
   box-shadow: 0 0 12px #e3121b;
   rotate: -8deg;
   transform-origin: left;
-  animation: gi-cut 220ms cubic-bezier(0.7, 0, 0.2, 1) 3s both;
+  animation: gi-cut 220ms cubic-bezier(0.7, 0, 0.2, 1) 1.1s both;
 }
 
 @keyframes gi-cut {
@@ -2000,7 +1967,7 @@ html[data-theme="blade"] .gi-blade {
   letter-spacing: 0.6em;
   text-transform: uppercase;
   color: #d9dbe0;
-  animation: gi-title 900ms var(--ease-smooth-out) 700ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 250ms both;
 }
 
 html[data-boot="out"][data-theme="blade"] .boot {
@@ -2035,7 +2002,7 @@ html[data-theme="matrix"] .gi-matrix {
   border-right: 2px solid #22ff66;
   font-size: 1.1rem;
   width: 0;
-  animation: gi-typing 1.4s steps(19) 0.3s forwards, gi-caret 0.8s steps(1) infinite;
+  animation: gi-typing 0.6s steps(19) 0.1s forwards, gi-caret 0.8s steps(1) infinite;
 }
 
 @keyframes gi-typing {
@@ -2056,7 +2023,7 @@ html[data-theme="matrix"] .gi-matrix {
   color: #effff3;
   background: rgb(1 3 2 / 0.7);
   padding: 0 0.3em;
-  animation: gi-title 900ms var(--ease-smooth-out) 2s both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 0.8s both;
 }
 
 /* night city: yellow name with chromatic misregistration that twitches */
@@ -2115,7 +2082,7 @@ html[data-theme="spiderman"] .gi-spiderman {
   -webkit-background-clip: text;
   -webkit-text-stroke: 2px #1b3fa0;
   filter: drop-shadow(0 4px 0 #04070f);
-  animation: gi-title 900ms var(--ease-smooth-out) 300ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 100ms both;
 }
 
 .gi-spiderman .gi-sub {
@@ -2144,7 +2111,7 @@ html[data-theme="minecraft"] .gi-minecraft {
   text-transform: uppercase;
   color: #d8d8d8;
   text-shadow: 0 6px 0 #3a3a3a, 0 10px 0 rgb(0 0 0 / 0.4);
-  animation: gi-title 900ms var(--ease-smooth-out) 300ms both;
+  animation: gi-title var(--duration-slow) var(--ease-smooth-out) 100ms both;
 }
 
 .gi-splash {
@@ -2162,37 +2129,6 @@ html[data-theme="minecraft"] .gi-minecraft {
 
 @keyframes gi-splash {
   to { scale: 1.1; }
-}
-
-.gi-bar {
-  justify-self: center;
-  margin-top: 3rem;
-  width: min(420px, 70vw);
-  padding: 0.5rem 0.75rem 0.75rem;
-  font-family: var(--font-block), monospace;
-  color: #fff;
-  background: rgb(0 0 0 / 0.55);
-}
-
-.gi-bar i {
-  display: block;
-  height: 8px;
-  margin-top: 0.4rem;
-  background: #4b4b4b;
-  box-shadow: inset 0 0 0 1px #000;
-}
-
-.gi-bar i::before {
-  content: "";
-  display: block;
-  height: 100%;
-  background: #7fc94f;
-  transform-origin: left;
-  animation: gi-fill 5s linear both;
-}
-
-@keyframes gi-fill {
-  from { transform: scaleX(0); }
 }
 
 html[data-boot="out"][data-theme="cyberpunk"] .boot {
@@ -2714,7 +2650,7 @@ html[data-theme="gtavi"] .scenery {
   align-items: center;
   width: 19.5rem;
   padding: 0.6rem 0.8rem;
-  font-size: 0.8rem;
+  font-size: max(12px, 0.8rem);
   background: color-mix(in srgb, var(--ink) 88%, transparent);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -2835,19 +2771,118 @@ html[data-boot] .radio {
 
 .radio-note {
   grid-column: 1 / -1;
-  font-size: 0.7rem;
+  font-size: max(12px, 0.7rem);
   min-width: 0;
 }
 
+/* the card's two wrappers only matter on phones; on wider screens they step out of the grid */
+.radio-more,
+.radio-card {
+  display: contents;
+}
+
+.radio-bar,
+.radio-progress {
+  display: none;
+}
+
+/* phones: one opaque strip along the bottom. The radio is a single line (play, station and track,
+   expand) sitting on the dock's row; expanding grows the full card upward (grid-rows 0fr -> 1fr). */
 @media (max-width: 640px) {
-  .radio {
-    left: 0.75rem;
-    right: 0.75rem;
-    bottom: 3.2rem;
-    width: auto;
+  :root {
+    --dock-h: 2.9rem;
   }
-  .radio-note {
-    display: none;
+  .man {
+    padding-bottom: 4.5rem; /* the dock never covers the footer */
+  }
+  html:has(.radio) .man {
+    padding-bottom: calc(var(--dock-h) + 4.5rem); /* nor does the radio line above it */
+  }
+  html:not([data-boot]):has(.radio) .dock {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--dock-h);
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 0.75rem;
+    background: var(--ink);
+  }
+  html:has(.radio) .dock :is(.dock-btn, .sound-toggle) {
+    background: var(--ink);
+  }
+  .radio {
+    left: 0;
+    right: 0;
+    bottom: var(--dock-h);
+    width: auto;
+    display: block;
+    padding: 0;
+    background: var(--ink);
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+  .radio-more {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    transition: grid-template-rows var(--duration-quick) var(--ease-smooth-out);
+  }
+  .radio[data-open] .radio-more {
+    grid-template-rows: 1fr;
+    transition-duration: var(--duration-fast); /* opens a little slower than it closes */
+  }
+  .radio-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1ch;
+    align-items: center;
+    min-height: 0;
+    padding: 0.6rem 0.75rem 0.1rem;
+  }
+  .radio-card .radio-play {
+    display: none; /* the bar below keeps play/pause */
+  }
+  .radio-bar {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    padding: 0.45rem 0.75rem;
+  }
+  .radio-bar-now {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .radio-bar-now .radio-title {
+    color: var(--text);
+  }
+  .radio-bar button {
+    flex: none;
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.1rem 0.8ch;
+    cursor: pointer;
+  }
+  .radio-bar button[aria-pressed="true"],
+  .radio-bar button[aria-expanded="true"] {
+    color: var(--text);
+    border-color: var(--muted);
+  }
+  /* the thin seek line: the bar's top edge fills with the song's progress */
+  .radio-progress {
+    display: block;
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: var(--p, 0%);
+    height: 1px;
+    background: var(--amber);
   }
 }
 
@@ -3058,7 +3093,7 @@ html[data-bloody] .cursor { filter: drop-shadow(0 3px 0 #9b0f16); }
   display: flex;
   align-items: center;
   gap: 1ch;
-  font-size: 0.7rem;
+  font-size: max(12px, 0.7rem);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -3108,7 +3143,7 @@ html[data-bloody] .cursor { filter: drop-shadow(0 3px 0 #9b0f16); }
 
 .radio-link {
   flex: none;
-  font-size: 0.7rem;
+  font-size: max(12px, 0.7rem);
   color: var(--amber);
   text-decoration: none;
 }
@@ -3123,7 +3158,7 @@ html[data-bloody] .cursor { filter: drop-shadow(0 3px 0 #9b0f16); }
   display: flex;
   align-items: center;
   gap: 0.6ch;
-  font-size: 0.7rem;
+  font-size: max(12px, 0.7rem);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3233,7 +3268,7 @@ html[data-bloody] .cursor { filter: drop-shadow(0 3px 0 #9b0f16); }
 }
 
 .saver-logo span {
-  font-size: 0.7rem;
+  font-size: max(12px, 0.7rem);
   letter-spacing: 0.3em;
 }
 
@@ -3260,4 +3295,573 @@ html[data-debug] body *:not(.debug-panel) {
   inset: 0;
   z-index: 95;
   pointer-events: none;
+}
+
+/* ---------- project pages: SYNOPSIS snippet, EXAMPLES terminal, live DFA, text figures, VERSIONS ---------- */
+
+/* Snippet: a copyable command with tabs (components/Snippet) */
+.snippet {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.man-body :is(.snippet, .tc, .dfa) {
+  margin-top: 0.9rem;
+}
+
+.snippet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1ch;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.snippet-label {
+  padding: 0.25rem 1.5ch;
+}
+
+.snippet-tabs {
+  display: flex;
+  flex-wrap: wrap; /* every route stays visible on a phone */
+  min-width: 0;
+}
+
+.snippet-tabs [role="tab"] {
+  font: inherit;
+  white-space: nowrap;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  padding: 0.25rem 1.5ch;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+
+.snippet-tabs [role="tab"]:hover {
+  color: var(--text);
+}
+
+.snippet-tabs [role="tab"][aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--amber);
+}
+
+.snippet-tabs [role="tab"]:focus-visible {
+  outline-offset: -2px;
+}
+
+.snippet .snippet-copy {
+  flex: none;
+  margin: 0 0.75ch 0 0;
+}
+
+.snippet .snippet-body pre {
+  margin: 0;
+  padding: 0.6rem 1.5ch;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow-x: auto;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.snippet-body:focus-visible {
+  outline-offset: -2px;
+}
+
+.snippet-ps {
+  color: var(--amber);
+  user-select: none;
+}
+
+.snippet .snippet-body code {
+  color: var(--text);
+}
+
+.snippet-note {
+  margin-top: 0.6rem;
+}
+
+.snippet-note code {
+  color: var(--text);
+}
+
+/* Terminal: a command and its real output, streamed in once (components/Terminal) */
+.tc {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 1.5ch;
+  padding: 0.25rem 1.5ch;
+  border-bottom: 1px solid var(--line);
+}
+
+.tc-cmd {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.tc-ps {
+  color: var(--amber);
+  user-select: none;
+}
+
+.tc .tc-cmd code {
+  color: var(--text);
+}
+
+.tc-exit {
+  flex: none;
+  display: inline-grid;
+  white-space: nowrap;
+}
+
+.tc-exit > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75ch;
+}
+
+.tc-running {
+  opacity: 0;
+  color: var(--muted);
+}
+
+.tc-replay {
+  flex: none;
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 0.75ch;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+
+.tc-replay:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.tc .tc-out {
+  margin: 0;
+  padding: 0.75rem 1.5ch;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow-x: auto;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.tc-line {
+  display: block;
+  white-space: pre;
+}
+
+.tc[data-reveal="armed"] .tc-line {
+  clip-path: inset(0 100% 0 0);
+}
+
+.tc[data-reveal="armed"] .tc-done {
+  opacity: 0;
+}
+
+.tc[data-reveal="on"] .tc-line {
+  animation: tc-type 160ms linear backwards;
+  animation-delay: calc(var(--i) * var(--gap));
+}
+
+.tc[data-reveal="on"] .tc-running {
+  animation: tc-hold var(--total) step-end;
+}
+
+.tc[data-reveal="on"] .tc-done {
+  animation: tc-done var(--duration-quick) var(--ease-smooth-out) var(--total) backwards;
+}
+
+@keyframes tc-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes tc-hold {
+  0% {
+    opacity: 1;
+  }
+}
+
+@keyframes tc-done {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-replay {
+    display: none;
+  }
+}
+
+/* the live DFA (components/Automaton) */
+.dfa {
+  border: 1px solid var(--line);
+  padding: 0.9rem 1.5ch;
+}
+
+.dfa-stage {
+  max-width: 480px;
+}
+
+@media (max-width: 640px) {
+  .dfa {
+    padding: 0.75rem 1ch;
+  }
+  /* the command gets its own row; status and replay sit under it */
+  .tc-head {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+  }
+  .tc-head:has(.tc-ps) .tc-cmd {
+    flex-basis: 100%;
+  }
+  .tc-exit {
+    margin-right: auto;
+  }
+}
+
+.dfa-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dfa-dot {
+  fill: var(--line);
+}
+
+.dfa-edge {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.dfa-head--off {
+  fill: var(--muted);
+}
+
+.dfa-head--on {
+  fill: var(--amber);
+}
+
+.dfa-trace {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: dfa-trace var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+@keyframes dfa-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.dfa-label {
+  fill: var(--muted);
+  font-size: 16px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dfa-move[data-on] .dfa-label {
+  fill: var(--amber);
+  font-weight: 700;
+}
+
+.dfa-ring {
+  stroke: var(--muted);
+  stroke-width: 1;
+  transition: stroke var(--duration-quick) var(--ease-out);
+}
+
+.dfa-ring:not([fill]) {
+  fill: var(--ink);
+}
+
+.dfa-dith--off rect {
+  fill: var(--muted);
+}
+
+.dfa-dith--on rect {
+  fill: var(--amber);
+}
+
+.dfa-state[data-live] .dfa-ring {
+  stroke: var(--amber);
+  stroke-width: 2;
+}
+
+.dfa-name {
+  fill: var(--text);
+  font-size: 16px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dfa-state[data-live] .dfa-name {
+  fill: var(--amber);
+  font-weight: 700;
+}
+
+.dfa-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1ch;
+  margin-top: 0.75rem;
+}
+
+.dfa-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+}
+
+.dfa-input input {
+  width: 14ch;
+  font: inherit;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.1rem 0.75ch;
+  caret-color: var(--amber);
+}
+
+.dfa-input input:hover {
+  border-color: var(--muted);
+}
+
+.dfa-ctl button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.1rem 1ch;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+
+.dfa-ctl button:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.dfa-ctl button:active {
+  translate: 0 1px;
+}
+
+.dfa-tape {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4ch;
+  margin-top: 0.75rem;
+}
+
+.dfa-tape span {
+  min-width: 2.5ch;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+
+.dfa-tape span.muted {
+  border: 0;
+}
+
+/* read: dimmed, underlined in the accent; the head: outlined in the accent */
+.dfa-tape [data-at="read"] {
+  color: var(--muted);
+  border-bottom-color: var(--amber);
+}
+
+.dfa-tape [data-at="head"] {
+  border-color: var(--amber);
+}
+
+.dfa-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1ch;
+  min-height: 1.65em;
+  margin-top: 0.5rem;
+}
+
+.dfa-result svg {
+  flex: none;
+  color: var(--amber);
+}
+
+.dfa-trace-table {
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+}
+
+.dfa-trace-table th {
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+}
+
+.dfa-trace-table :is(th, td) {
+  padding: 0 3ch 0 0;
+}
+
+.dfa-trace-table tr[data-row="now"] td {
+  color: var(--amber);
+}
+
+.dfa-trace-table tr[data-row="next"] td {
+  opacity: 0.35;
+}
+
+.dfa figcaption {
+  margin-top: 0.75rem;
+}
+
+/* TextFigure: an ASCII diagram, verbatim */
+.text-fig pre {
+  margin: 0;
+  padding: 0.75rem 1.5ch;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow-x: auto;
+  font: inherit;
+  line-height: 1.35;
+}
+
+.text-fig .box-ch {
+  display: inline-block;
+  width: 1ch;
+  text-align: center;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.text-fig figcaption {
+  margin-top: 0.35rem;
+}
+
+/* VERSIONS: stat cells and the dithered language bar (components/Versions) */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15ch, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.stat {
+  min-width: 0;
+  padding: 0.45rem 1ch 0.55rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.stat dd {
+  margin: 0;
+}
+
+.stat-v {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-note {
+  display: block;
+}
+
+.langs {
+  margin-top: 1rem;
+}
+
+.lang-bar {
+  display: block;
+}
+
+.lang-bar pattern rect {
+  fill: var(--amber);
+}
+
+.lang-gap {
+  fill: var(--ink);
+}
+
+.lang-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 2.5ch;
+  margin-top: 0.5rem;
+  list-style: none;
+}
+
+.lang-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75ch;
+}
+
+.versions[data-reveal="armed"] :is(.stat, .lang-bar, .lang-key) {
+  opacity: 0;
+}
+
+.versions[data-reveal="on"] .stat {
+  animation: rise var(--duration-slow) var(--ease-smooth-out) backwards;
+  animation-delay: calc(var(--i) * var(--duration-stagger));
+}
+
+.versions[data-reveal="on"] .lang-bar {
+  animation: bar-in var(--duration-slow) var(--ease-smooth-out) 200ms backwards;
+}
+
+.versions[data-reveal="on"] .lang-key {
+  animation: rise var(--duration-fast) var(--ease-smooth-out) 400ms backwards;
+}
+
+@keyframes bar-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.figures > figure {
+  min-width: 0; /* a long text figure scrolls inside itself instead of widening the grid */
 }

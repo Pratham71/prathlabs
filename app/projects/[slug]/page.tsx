@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ManPage, Section } from "@/components/Man";
 import { StatusMark } from "@/components/StatusMark";
 import { DitherImage } from "@/components/DitherImage";
-import { getProject, projects } from "@/content/projects";
+import { Snippet } from "@/components/Snippet";
+import { TextFigure } from "@/components/TextFigure";
+import { Versions, type Stat } from "@/components/Versions";
+import { getProject, projects, type Project } from "@/content/projects";
 import { site } from "@/content/site";
 import { ldJson, projectLd } from "@/lib/seo";
+import { getRepo } from "@/lib/repo";
 
 export const dynamicParams = false;
 
@@ -30,6 +35,25 @@ export async function generateMetadata({
     : {};
 }
 
+// `backticks` in a data note become <code>, like markdown would.
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("`").map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part))}
+    </>
+  );
+}
+
+// Live numbers from GitHub first (each only if its call worked), then the project's own sourced facts.
+async function stats(p: Project): Promise<{ cells: Stat[]; languages?: { name: string; share: number }[] }> {
+  const live = await getRepo(p.repo);
+  const cells: Stat[] = [];
+  if (live.release) cells.push({ label: "release", value: live.release.tag, note: live.release.date });
+  if (live.commits !== undefined) cells.push({ label: "commits", value: live.commits, note: "on main" });
+  if (live.lastCommit) cells.push({ label: "last commit", value: live.lastCommit });
+  return { cells: [...cells, ...(p.facts ?? [])], languages: live.languages };
+}
+
 export default async function ProjectPage({
   params,
 }: {
@@ -39,6 +63,12 @@ export default async function ProjectPage({
   const p = getProject(slug);
   if (!p) notFound();
   const { default: Body } = await import(`@/content/projects/${slug}.mdx`);
+  // EXAMPLES is optional: <slug>.examples.mdx, if the project has one
+  const Examples: ComponentType | null = await import(`@/content/projects/${slug}.examples.mdx`)
+    .then((m: { default: ComponentType }) => m.default)
+    .catch(() => null);
+  const { cells, languages } = await stats(p);
+  const diagrams = p.diagrams ?? [];
 
   return (
     <ManPage
@@ -62,12 +92,29 @@ export default async function ProjectPage({
       <Section name="STATUS">
         <StatusMark kind={p.status} />
       </Section>
+      {p.install && (
+        <Section name="SYNOPSIS">
+          <Snippet tabs={p.install.tabs} label={`install ${p.name}`} />
+          {p.install.note && (
+            <p className="snippet-note muted">
+              <Inline text={p.install.note} />
+            </p>
+          )}
+        </Section>
+      )}
       <Section name="DESCRIPTION">
         <div className="man-body">
           <Body />
         </div>
       </Section>
-      {p.images.length > 0 && (
+      {Examples && (
+        <Section name="EXAMPLES">
+          <div className="man-body">
+            <Examples />
+          </div>
+        </Section>
+      )}
+      {(p.images.length > 0 || diagrams.length > 0) && (
         <Section name="FIGURES">
           <div className="figures">
             {p.images.map((im, i) => (
@@ -83,7 +130,15 @@ export default async function ProjectPage({
                 </figcaption>
               </figure>
             ))}
+            {diagrams.map((d, i) => (
+              <TextFigure key={d.caption} text={d.text} alt={d.alt} caption={d.caption} n={p.images.length + i + 1} />
+            ))}
           </div>
+        </Section>
+      )}
+      {(cells.length > 0 || (languages?.length ?? 0) > 0) && (
+        <Section name="VERSIONS">
+          <Versions stats={cells} languages={languages} slug={p.slug} />
         </Section>
       )}
       <Section name="STACK">
@@ -98,6 +153,11 @@ export default async function ProjectPage({
           <li>
             <a href={p.repo}>source(1)</a>
           </li>
+          {p.links?.map((l) => (
+            <li key={l.href}>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
           <li>
             <Link href="/" transitionTypes={["nav-back"]}>
               pratham(1)

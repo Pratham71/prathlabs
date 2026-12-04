@@ -104,11 +104,14 @@ A whole-row link: `slug(section)` in amber, a status mark, the summary, and `->`
 ### Chips
 The stack list on project pages uses 1px `line` borders and no fill.
 
+### Radio on phones
+At 640px and below the station card folds to one line on the dock's row: play/pause, the station and track (truncated), and a `more` / `less` toggle (`aria-expanded`). Expanding grows the full card upward with a grid-rows transition (150ms closed, 250ms open; still under reduced motion). The radio line and the dock form one opaque strip of about 90px, and the page is padded so the footer always clears it.
+
 ### Activity heatmap (signature)
 A canvas contribution calendar with a 4×4 Bayer ordered dither, where the ink level maps to contribution level (after amicro, MIT). It ripples in from today once it is visible and the boot is done. The tooltip and cursor travel between cells. Keyboard: arrows, Home/End, Escape.
 
 ### Boot overlay (login)
-An ssh login plays over a rotating dithered globe (3px ordered dither, 30deg graticule). An inline script rewrites the log for the visitor's timezone: nearest edge region, great-circle latencies and login time. The globe faces that region and draws an arc to each edge as its probe line prints. It plays once per session, and any key or tap skips it. It is skipped for reduced motion and background tabs, with a CSS failsafe at 4.5s.
+An ssh login plays over a rotating dithered globe (3px ordered dither, 30deg graticule). An inline script rewrites the log for the visitor's timezone: nearest edge region, great-circle latencies and login time. The globe faces that region and draws an arc to each edge as its probe line prints. The whole log lands in about 1.5s and the page is usable at about 2s (`BOOT_T`, `PLAY_MS`); every theme's intro runs on the same clock. It plays once per session, and any key or tap skips it. It is skipped for reduced motion and background tabs, with a CSS failsafe at 3s. The intros show no loading spinner (nothing is loading), only the skip hint. `reboot` replays the same short intro after its themed exit screen.
 
 ### Dot-field name (hero)
 The NAME h1 is redrawn as a halftone dot relief (after benday, MIT): the text is rasterized, distance-transformed and sampled into a dot grid. The dots assemble from a scatter once per load, and a contour wave runs from outline to core. The relief tilts in 3D toward the pointer, and dots near the cursor lift away and turn amber. The real text stays in the DOM.
@@ -128,6 +131,24 @@ Project screenshots are shown as ordered dither in `--text` on ink. The black po
 
 ### Scramble refs
 Project refs decode left to right on hover or focus (after amicro ScrambleHover, MIT).
+
+### Project page sections
+A project page reads like man(1): NAME, STATUS, SYNOPSIS, DESCRIPTION, EXAMPLES, FIGURES, VERSIONS, STACK, SEE ALSO. Every section past DESCRIPTION is optional and driven by `content/projects/index.ts` (`install`, `facts`, `diagrams`, `links`) or `<slug>.examples.mdx`; a project with none of it renders as before. Each section has at most one entrance, played once when it scrolls into view (`lib/reveal.ts`); anything on screen at load, and everything under reduced motion, stays as the server rendered it.
+
+### Snippet (SYNOPSIS)
+A copyable command (after Geist / chatcn Snippet): a `$` prompt in the accent, the command in the body font on the panel fill, the copy button's copy/copied swap, and tabs for each route (`windows` / `linux, macos` / `source`) with real tab semantics and arrow-key movement. The selected tab is underlined in the accent. Long commands scroll inside the snippet; on phones the tabs wrap.
+
+### Terminal (EXAMPLES)
+A command and its real output (after chatcn / Magic UI Terminal). The header holds the command and, only when the source states it, an exit badge: the `ok` dot plus `exit 0`, or a drawn cross plus the code. The output streams in line by line once (about a second, 160ms per line clip), the badge reads `running` until it lands, and `replay` plays it again. The full text is always in the HTML. Without a command it is labelled `output` and has no badge.
+
+### Live automaton (kleene-star)
+The README sample's minimal DFA, drawn in SVG on a dot-matrix ground (1px `line` dots): 1px `muted` edges and rings, monospace labels, the accepting state as a double ring with a Bayer-dithered band. Typing, `step` or `run` moves it one symbol at a time: the live state and the edge just taken light in the accent (the edge traces itself in 250ms), the tape marks what has been read, and it ends on ACCEPTED (ringed dot) or REJECTED (cross), always shape plus word, with kstar's trace table below and a polite live-region announcement. Reduced motion jumps to the result. The caption says it is a few lines of TypeScript, not kstar.
+
+### Text figure
+An ASCII diagram from a README, verbatim in a bordered `pre` on the panel fill that scrolls inside itself. Box-drawing characters sit in 1ch cells (the font has none), so the columns line up. It is an image to assistive tech, named by its `alt`.
+
+### VERSIONS
+A tight grid of stat cells (after HorizonX Bloom widgets): a muted label, the value in bold accent with tabular numerals, an optional muted note; 1px `line` rules, no fill. Live cells (latest release, commits, last commit) come from the GitHub API on the server and simply vanish without a token; fixed facts come from `index.ts` with their source in a comment. Under them, the repo's languages as an ordered-dither bar (after amicro Dither Charts): ink density by rank (solid, then 12, 8, 5 and 2 of 16 dots), 2px of page between segments, and a legend with percentages so density never carries it alone. Cells rise in turn and numbers count up once (400ms); the bar wipes in from the left.
 
 ## Motion
 

@@ -68,3 +68,72 @@ export async function getContributions(
     return null;
   }
 }
+
+// ---- one repository, for the VERSIONS section of a project page ----
+
+export type RepoStats = {
+  release?: { tag: string; date: string }; // latest release, when the repo has one
+  commits?: number; // on the default branch
+  lastCommit?: string; // YYYY-MM-DD
+  languages?: { name: string; share: number }[]; // byte share 0..1, largest first
+};
+
+// "owner/name" from https://github.com/owner/name
+export const repoPath = (url: string) => url.replace(/^https:\/\/github\.com\//, "").replace(/\/+$/, "");
+
+// The commit count is the page number of rel="last" when listing one commit per page.
+export function lastPage(link: string | null): number | null {
+  const m = link?.match(/[?&]page=(\d+)>;\s*rel="last"/);
+  return m ? Number(m[1]) : null;
+}
+
+// Languages by byte share; anything past the top `keep` (or under 1%) folds into "other".
+export function languageShares(bytes: Record<string, number>, keep = 4): { name: string; share: number }[] {
+  const total = Object.values(bytes).reduce((a, b) => a + b, 0);
+  if (!total) return [];
+  const all = Object.entries(bytes)
+    .map(([name, b]) => ({ name, share: b / total }))
+    .sort((a, b) => b.share - a.share);
+  const top = all.filter((l, i) => i < keep && l.share >= 0.01);
+  const rest = 1 - top.reduce((a, l) => a + l.share, 0);
+  return rest > 0.0005 ? [...top, { name: "other", share: rest }] : top;
+}
+
+// Each piece is fetched on its own and dropped on any failure, so one bad call never hides the rest.
+// No token: nothing (the page leaves the cells out).
+export async function getRepoStats(url: string, token: string | undefined, fetchImpl: typeof fetch = fetch): Promise<RepoStats> {
+  if (!token) return {};
+  const api = `https://api.github.com/repos/${repoPath(url)}`;
+  const get = (path: string) =>
+    fetchImpl(api + path, {
+      headers: { Authorization: `bearer ${token}`, Accept: "application/vnd.github+json" },
+      cache: "no-store", // cached after a successful parse (lib/repo.ts), never on error bodies
+    });
+  const out: RepoStats = {};
+  await Promise.all([
+    get("/releases/latest")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const j = (await r.json()) as { tag_name?: string; published_at?: string };
+        if (j.tag_name && j.published_at) out.release = { tag: j.tag_name, date: j.published_at.slice(0, 10) };
+      })
+      .catch(() => {}),
+    get("/commits?per_page=1")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const j = (await r.json()) as { commit?: { committer?: { date?: string } } }[];
+        const date = j[0]?.commit?.committer?.date;
+        if (date) out.lastCommit = date.slice(0, 10);
+        out.commits = lastPage(r.headers.get("link")) ?? (Array.isArray(j) ? j.length : undefined);
+      })
+      .catch(() => {}),
+    get("/languages")
+      .then(async (r) => {
+        if (!r.ok) return;
+        const langs = languageShares((await r.json()) as Record<string, number>);
+        if (langs.length) out.languages = langs;
+      })
+      .catch(() => {}),
+  ]);
+  return out;
+}

@@ -25,7 +25,8 @@ needs Redis and Blob connected in Vercel; the panel's STATUS line says what's mi
 `content/music.ts` lists songs per theme (`MUSIC`) and reboot sounds (`REBOOT_SOUNDS`), with the
 paths in `AUDIO.md`. Audio under `public/music/` and `public/sfx/` is git-ignored, so it only plays
 on the machine that has it; the live site gets songs and sounds through the panel. Listed files
-that are missing are skipped at runtime (reboot falls back to its synth sting).
+that are missing are skipped: songs are checked on the server (`lib/music-files.ts`, passed to the page as
+`window.__site.musicFiles`), reboot sounds at runtime (reboot falls back to its synth sting).
 
 ## Rules
 

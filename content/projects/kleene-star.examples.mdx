@@ -1,0 +1,57 @@
+An NFA for binary strings that end in `01`, made deterministic and minimal, then checked against the regular expression for the same language:
+
+```
+alphabet B = {0, 1}
+
+nfa EndsIn01 over B {
+    start  a
+    accept c
+    a --0,1--> a
+    a --0-->   b
+    b --1-->   c
+}
+
+let d = minimize(EndsIn01)
+
+print d
+test d accepts "1101"
+test equivalent(d, /(0|1)*01/)
+```
+
+It prints the minimal DFA as a table (`->` marks the start state, `*` the accepting ones) and the result of the tests:
+
+<Terminal
+  cmd="kstar run ends_in_01.kstar"
+  exit={0}
+  out={`DFA with 3 states over {0, 1}
+          | 0     | 1
+->  {a}   | {a,b} | {a}
+    {a,b} | {a,b} | {a,c}
+   *{a,c} | {a,b} | {a}
+tests: 2 passed, 0 failed`}
+/>
+
+The same machine, live. Type a word and it runs here, one symbol at a time:
+
+<Automaton />
+
+Mistakes are caught early. A DFA with a missing transition is reported before anything runs, with the exact place underlined, a hint and a code:
+
+```
+alphabet B = {0, 1}
+
+dfa Broken over B {
+    start  q0
+    accept q1
+    q0 --0--> q1
+    q1 --0,1--> q1
+}
+```
+
+<Terminal
+  out={`Error in demo.kstar, line 3:
+    dfa Broken over B {
+    ^^^^^^^^^^^^^^^^^
+MachineError[E0404]: DFA \`Broken\` is not total: no transition from \`q0\` on \`1\`
+  hint: a DFA needs a transition from every state on every symbol; add the missing ones (often to a dead state), or use \`nfa\``}
+/>

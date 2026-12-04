@@ -1,5 +1,6 @@
-A command-line YouTube downloader: best resolution and frame rate by default, MP3 audio, search, playlists and batch downloads.
+A cross-platform command-line downloader for video and audio from YouTube, TikTok, Instagram, X, Reddit, Vimeo, SoundCloud and over a thousand other sites, on Windows, macOS and Linux, built on yt-dlp.
 
-- Picks the highest resolution, then the highest frame rate at it; merges streams with FFmpeg.
-- Playlists land in a named folder with numbered files; batch mode reads a list of links.
-- Manages what it downloaded: list, storage usage, clear.
+- Picks the highest resolution, then the highest frame rate at it; `--compatible` prefers an H.264/AAC MP4 that plays almost anywhere.
+- Audio straight to MP3 with title, artist and cover art; metadata, chapters and thumbnails embedded by default, subtitles on request.
+- Batch and playlist downloads run in parallel, resume after interruptions and skip what is already downloaded.
+- Keeps itself current: a daily background update check, `ytdl update`, and `ytdl doctor` to check the setup.

@@ -2,7 +2,9 @@ import type { Theme } from "@/lib/theme";
 
 // Real songs for the theme stations (filenames and folders: see AUDIO.md). Each plays ahead of that
 // station's built-in synth loops, through the same player and visualizer. A listed file that isn't in
-// public/music yet is skipped (the player checks before showing it), so this list can stay as it is.
+// public/music is skipped: the server checks which listed files exist (lib/music-files.ts) and the layout
+// passes that list to the browser (window.__site.musicFiles), so this list can stay as it is and the
+// browser never requests a missing song.
 //
 // `start` (seconds) is where the song begins when it comes on: set it to the drop, chorus or hook.
 // These are commercial recordings: hosting them on the public site is the owner's call.

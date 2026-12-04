@@ -1,0 +1,17 @@
+From the README's quick start. Files land in `Downloads/ytdl` in your home folder, named `Title [id].ext`.
+
+<Snippet
+  label="quick start"
+  tabs={[
+    { label: "video", lines: ['ytdl download "https://www.youtube.com/watch?v=VIDEO_ID"'] },
+    { label: "tiktok", lines: ['ytdl download "https://www.tiktok.com/@user/video/VIDEO_ID"'] },
+    { label: "instagram", lines: ['ytdl download "https://www.instagram.com/reel/REEL_ID/"'] },
+    { label: "audio", lines: ['ytdl audio "https://soundcloud.com/artist/track"'] },
+    { label: "batch", lines: ['ytdl batch "URL1" "URL2" "URL3" -j 3'] },
+    { label: "playlist", lines: ['ytdl playlist "https://www.youtube.com/playlist?list=PLAYLIST_ID"'] },
+  ]}
+/>
+
+Quality: `--compatible` for an H.264/AAC MP4, `--max-height` as a ceiling.
+
+<Snippet lines={['ytdl download "URL" --compatible', 'ytdl download "URL" --max-height 1080']} label="quality" />

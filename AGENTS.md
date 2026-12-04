@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
+
 # This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # What this repo is
@@ -33,7 +37,12 @@ on its own; any other agent (Codex, Cursor, Copilot...) should open the matching
 | Path | What |
 |---|---|
 | `content/site.ts` | every line of home-page copy, the name, email, time zone, birthday |
-| `content/projects/` | `index.ts` (the list) + one `<slug>.mdx` per project |
+| `content/projects/` | `index.ts` (the list) + one `<slug>.mdx` per project, and an optional `<slug>.examples.mdx` (EXAMPLES) |
+| `app/projects/[slug]/page.tsx` | a project's man page: SYNOPSIS, DESCRIPTION, EXAMPLES, FIGURES, VERSIONS, STACK, SEE ALSO |
+| `components/Snippet.tsx`, `Terminal.tsx`, `Automaton.tsx`, `TextFigure.tsx`, `Versions.tsx` | the project-page pieces (the first four usable from MDX, see `mdx-components.tsx`) |
+| `lib/repo.ts`, `lib/github.ts` | GitHub numbers for VERSIONS (cached 6h; absent without `GITHUB_TOKEN`) and the activity calendar |
+| `lib/dfa.ts`, `lib/reveal.ts` | the DFA the kleene-star page runs; the scroll-into-view reveal every section shares |
+| `lib/music-files.ts` | which songs in `content/music.ts` exist in `public/music` (server side) |
 | `content/music.ts` | songs per theme and reboot sounds |
 | `app/page.tsx`, `components/Man.tsx` | the man page layout and its sections |
 | `lib/theme.ts`, `app/globals.css` | themes: ids, labels, CSS tokens per `html[data-theme]` |
@@ -59,6 +68,8 @@ on its own; any other agent (Codex, Cursor, Copilot...) should open the matching
   added there or the browser blocks it.
 - **Audio files never go in git.** `public/music/**` audio is git-ignored; songs are uploaded through
   /admin (Vercel Blob). Hosting a commercial song anywhere needs a licence from its owners.
+  Which songs listed in `content/music.ts` really exist is decided on the server (`lib/music-files.ts`)
+  and inlined in `window.__site.musicFiles`; the radio never probes for files from the browser.
 
 # Conventions
 

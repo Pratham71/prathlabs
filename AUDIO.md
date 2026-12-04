@@ -7,7 +7,9 @@ looks for, for playing songs locally.
 never reach GitHub or Vercel. Songs you own the rights to, or royalty-free ones, go through /admin.
 
 Paths are relative to the repo's `public/` folder. Format: `.mp3`, lowercase names, exactly as written.
-Missing files are skipped, and the built-in synth loops keep playing.
+Missing files are skipped, and the built-in synth loops keep playing. Which listed songs exist is
+checked on the server (`lib/music-files.ts`) and handed to the page, so the browser never asks for a
+missing one.
 
 **After adding files, rebuild** (`npm run build`, then `npx next start`). The production server
 only serves files that were in `public/` at build time. (`npm run dev` picks new files up on refresh.)

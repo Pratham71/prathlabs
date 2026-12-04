@@ -8,6 +8,15 @@ import { THEME_CLUE } from "@/lib/commands";
 
 const clock = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "-:--");
 
+// Phones (the site's 640px breakpoint): the card starts as one line and expands on request.
+const NARROW = "(max-width: 640px)";
+const onNarrow = (cb: () => void) => {
+  const mq = matchMedia(NARROW);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const isNarrow = () => matchMedia(NARROW).matches;
+
 const soundOn = () => {
   try {
     return localStorage.getItem("sound") === "on";
@@ -18,12 +27,16 @@ const soundOn = () => {
 
 // Station card for the station themes (bottom left): dithered spectrum, track, prev/play/next.
 // Switching into a game theme tunes in (and plays if sound is on); leaving it switches the radio off.
+// On phones it collapses to one line (play, station and track, expand) that grows into the full card.
 export function RadioPlayer() {
   const theme = useSyncExternalStore(onThemeChange, currentTheme, () => null);
   const radio = useSyncExternalStore(subscribe, snapshot, snapshot);
   const viz = useRef<HTMLCanvasElement>(null);
   const [, tick] = useState(0);
   const [vol, setVol] = useState(volume);
+  const narrow = useSyncExternalStore(onNarrow, isNarrow, () => false);
+  const [open, setOpen] = useState(false);
+  const folded = narrow && !open; // the full card's controls are hidden (and inert) while folded
 
   // the timer: re-render 4x a second while playing (plenty for m:ss); position() is read at render
   useEffect(() => {
@@ -103,55 +116,79 @@ export function RadioPlayer() {
   };
 
   return (
-    <aside className="radio" aria-label={`${station.name} radio`} data-playing={playing || undefined}>
-      <canvas ref={viz} className="radio-viz" aria-hidden="true" />
-      <div className="radio-meta">
-        <p className="radio-station">{station.name}</p>
-        <Scroll className="radio-title" live>
-          {track.title}
-        </Scroll>
+    <aside className="radio" aria-label={`${station.name} radio`} data-playing={playing || undefined} data-open={open || undefined}>
+      <div className="radio-more" id="radio-more" inert={folded}>
+        <div className="radio-card">
+          <canvas ref={viz} className="radio-viz" aria-hidden="true" />
+          <div className="radio-meta">
+            <p className="radio-station">{station.name}</p>
+            <Scroll className="radio-title" live={!narrow}>
+              {track.title}
+            </Scroll>
+          </div>
+          <div className="radio-ctl">
+            <button type="button" onClick={() => skip(theme, -1)} aria-label="Previous track">
+              &lt;&lt;
+            </button>
+            <button type="button" className="radio-play" onClick={toggle} aria-pressed={playing} aria-label={playing ? "Pause" : "Play"}>
+              {playing ? "pause" : "play"}
+            </button>
+            <button type="button" onClick={() => skip(theme, 1)} aria-label="Next track">
+              &gt;&gt;
+            </button>
+            <Knob
+              value={vol}
+              onChange={(v) => {
+                setVol(v);
+                setVolume(v);
+              }}
+            />
+          </div>
+          <div className="radio-time">
+            <span>{clock(pos.cur)}</span>
+            <input
+              type="range"
+              min={0}
+              max={Number.isFinite(pos.dur) ? pos.dur : 0}
+              step={0.5}
+              value={Math.min(pos.cur, Number.isFinite(pos.dur) ? pos.dur : 0)}
+              onChange={(e) => (seek(Number(e.target.value)), tick((n) => n + 1))}
+              disabled={pos.loop || !Number.isFinite(pos.dur)}
+              aria-label="Seek"
+              aria-valuetext={`${clock(pos.cur)} of ${clock(pos.dur)}`}
+              style={{ "--p": `${Number.isFinite(pos.dur) && pos.dur ? (pos.cur / pos.dur) * 100 : 0}%` } as CSSProperties}
+            />
+            <span title={pos.loop ? "loop length" : undefined}>{clock(pos.dur)}</span>
+          </div>
+          <div className="radio-foot">
+            {!playing && THEME_CLUE[theme] ? (
+              <Scroll className="radio-note muted">{THEME_CLUE[theme]}</Scroll>
+            ) : (
+              <Note artist={track.artist} />
+            )}
+          </div>
+        </div>
       </div>
-      <div className="radio-ctl">
-        <button type="button" onClick={() => skip(theme, -1)} aria-label="Previous track">
-          &lt;&lt;
-        </button>
-        <button type="button" onClick={toggle} aria-pressed={playing} aria-label={playing ? "Pause" : "Play"}>
+      {/* phones: the one-line bar (play, station and track, expand); hidden on wider screens */}
+      <div className="radio-bar">
+        <button type="button" className="radio-bar-play" onClick={toggle} aria-pressed={playing} aria-label={playing ? "Pause" : "Play"}>
           {playing ? "pause" : "play"}
         </button>
-        <button type="button" onClick={() => skip(theme, 1)} aria-label="Next track">
-          &gt;&gt;
+        <p className="radio-bar-now" aria-live={narrow ? "polite" : undefined}>
+          <span className="radio-station">{station.name}</span> <span className="radio-title">{track.title}</span>
+        </p>
+        <button
+          type="button"
+          className="radio-bar-more"
+          aria-expanded={open}
+          aria-controls="radio-more"
+          aria-label={open ? "Collapse radio" : "Expand radio"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <span aria-hidden="true">{open ? "less" : "more"}</span>
         </button>
-        <Knob
-          value={vol}
-          onChange={(v) => {
-            setVol(v);
-            setVolume(v);
-          }}
-        />
       </div>
-      <div className="radio-time">
-        <span>{clock(pos.cur)}</span>
-        <input
-          type="range"
-          min={0}
-          max={Number.isFinite(pos.dur) ? pos.dur : 0}
-          step={0.5}
-          value={Math.min(pos.cur, Number.isFinite(pos.dur) ? pos.dur : 0)}
-          onChange={(e) => (seek(Number(e.target.value)), tick((n) => n + 1))}
-          disabled={pos.loop || !Number.isFinite(pos.dur)}
-          aria-label="Seek"
-          aria-valuetext={`${clock(pos.cur)} of ${clock(pos.dur)}`}
-          style={{ "--p": `${Number.isFinite(pos.dur) && pos.dur ? (pos.cur / pos.dur) * 100 : 0}%` } as CSSProperties}
-        />
-        <span title={pos.loop ? "loop length" : undefined}>{clock(pos.dur)}</span>
-      </div>
-      <div className="radio-foot">
-        {!playing && THEME_CLUE[theme] ? (
-          <Scroll className="radio-note muted">{THEME_CLUE[theme]}</Scroll>
-        ) : (
-          <Note artist={track.artist} />
-        )}
-      </div>
+      <span className="radio-progress" aria-hidden="true" style={{ "--p": `${Number.isFinite(pos.dur) && pos.dur ? (pos.cur / pos.dur) * 100 : 0}%` } as CSSProperties} />
     </aside>
   );
 }

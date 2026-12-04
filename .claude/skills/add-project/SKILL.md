@@ -19,6 +19,21 @@ and the prompt's `projects` / `open <name>` commands all pick the new entry up.
    - `images`: `[]` is fine. With images: put `.webp` files in `public/projects/`, give real
      `width`/`height`, an `alt` describing the screenshot and a short lowercase `caption`.
      Never use screenshots that show personal info.
-3. Write `content/projects/<slug>.mdx`: one plain sentence on what it is, then 2 to 4 bullets on
-   how it's built. Match the tone of `vessel.mdx` / `homelab.mdx` (short, concrete, no hype).
+   - Optional, each one adds a man-page section (leave it out and the section is absent). Copy
+     commands and numbers verbatim from the README or count them from the repo, and say where in a
+     comment above the field:
+     - `install: { tabs: [{ label, lines }], note }`: SYNOPSIS, a copyable snippet with one tab per
+       route (`windows`, `linux, macos`, `source`). Omit it when the README has no clean commands.
+     - `facts: [{ label, value, note }]`: fixed numbers for VERSIONS (tests, examples, services...).
+       The latest release, commit count, last commit and language bar come from GitHub by themselves.
+     - `diagrams: [{ text, alt, caption }]`: an ASCII diagram from the README, shown under FIGURES.
+     - `links: [{ label, href }]`: SEE ALSO entries beside `source(1)` (releases, docs, changelog).
+3. Write `content/projects/<slug>.mdx`: one plain sentence on what it is (and why it exists, if the
+   README says), then 2 to 5 bullets on how it's built. Match the tone of `vessel.mdx` /
+   `homelab.mdx` (short, concrete, no hype).
+   - Optional `content/projects/<slug>.examples.mdx` becomes EXAMPLES. Components it can use:
+     `<Terminal cmd="..." exit={0} out={`...`} />` for a command and its real output (give `cmd` and
+     `exit` only when the README states them; escape backticks in `out`), `<Snippet tabs={[...]} />`
+     or `<Snippet lines={[...]} />` for commands without output, and `<TextFigure text alt caption />`.
+     Never invent output.
 4. Run the checks from the `ship-change` skill.
