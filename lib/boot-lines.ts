@@ -16,9 +16,10 @@ export const NODES: BootNode[] = [
 ];
 
 // Line timings (ms from boot start). Probe rows land PROBE + row * STEP; the globe draws arcs on the same clock.
+// The whole log lands in ~1.5s, so an idle visitor reaches the page in about 2s (Boot.tsx PLAY_MS).
 export const BOOT_T = {
-  resolve: 450, probeHead: 800, probe: 950, step: 170, route: 1900, tls: 2200, auth: 2500, ok: 2850, last: 3100,
-  start: 3450, mount: 3750, activity: 4000, devices: 4250, man: 4600,
+  resolve: 150, probeHead: 260, probe: 320, step: 60, route: 650, tls: 750, auth: 850, ok: 950, last: 1030,
+  start: 1150, mount: 1250, activity: 1330, devices: 1410, man: 1520,
 };
 
 export type BootLine = { t: number; text: string; ok?: boolean; prompt?: boolean };

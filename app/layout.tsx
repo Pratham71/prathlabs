@@ -18,6 +18,7 @@ import { ThemeScenery } from "@/components/ThemeScenery";
 import { site } from "@/content/site";
 import { Quirks } from "@/components/Quirks";
 import { getSettings } from "@/lib/settings";
+import { musicFiles } from "@/lib/music-files";
 import "./globals.css";
 
 // Route changes update this boundary; Link transitionTypes pick the slide direction.
@@ -53,8 +54,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0a0d10", colorScheme: "dark" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // /admin's settings, inlined for the boot script, the theme button, the radio and reboot
-  const settings = JSON.stringify(await getSettings()).replace(/</g, "\\u003c");
+  // /admin's settings, inlined for the boot script, the theme button, the radio and reboot; plus which
+  // songs listed in content/music.ts are really in public/music (lib/music-files.ts)
+  const settings = JSON.stringify({ ...(await getSettings()), musicFiles: musicFiles() }).replace(/</g, "\\u003c");
   return (
     <html lang="en" className={`${mono.variable} ${anton.variable} ${kaushan.variable} ${pixel.variable}`} suppressHydrationWarning>
       <head>

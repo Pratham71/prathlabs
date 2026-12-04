@@ -27,7 +27,7 @@ export const site = {
     },
   ],
   skills: [
-    ["--build", "Python, Java, TypeScript, FastAPI, Next.js, PostgreSQL, MongoDB"],
+    ["--build", "Python, Java, TypeScript, Rust, FastAPI, Next.js, PostgreSQL, MongoDB"],
     ["--run", "Docker, Debian, Tailscale, Coolify, Grafana, Prometheus, n8n, Bash"],
   ] as [string, string][],
   // from school (G.D. Goenka), kept short
@@ -38,7 +38,7 @@ export const site = {
   ] as [string, string][],
   // HOBBIES: flag-style lines, like the SYNOPSIS. Edit freely.
   hobbies: [
-    ["--gaming", "gta, fortnite, minecraft; the dock's theme button has all three"],
+    ["--gaming", "gta, fortnite, minecraft; a few of them are themes on this site"],
     ["--gym", "lifting most mornings; rest days are part of the program"],
     ["--homelab", "tinkering with the raspberry pi and the home server, self-hosting whatever looks fun"],
   ] as [string, string][],

@@ -394,7 +394,8 @@ function bassNote(o: Out, m: number, t: number, dur: number, sub: boolean) {
 // ---- transport ----
 // One playlist per station: real files (content/music.ts) first, then the synth loops.
 export type Entry = { title: string; artist?: string; src?: string; start?: number; volume?: number; synth?: Track };
-// Real files count only once a HEAD check (probe) has found them; until then the station shows its loops.
+// Real files count only if the server found them in public/music (window.__site.musicFiles, checked at
+// build time), so the browser never requests a listed song that isn't there.
 const found = new Set<string>();
 const probed = new Set<Theme>();
 
@@ -405,17 +406,12 @@ export function playlist(theme: Theme): Entry[] {
   return [...uploaded, ...real, ...(STATIONS[theme]?.tracks ?? []).map((t) => ({ title: t.title, synth: t }))];
 }
 
-// Once per theme per visit: ask which listed songs are actually in public/music.
+// Once per theme per visit: take the listed songs the server says are present. No network request.
 export async function probe(theme: Theme) {
   if (probed.has(theme)) return;
   probed.add(theme);
-  await Promise.all(
-    (MUSIC[theme] ?? []).map((r) =>
-      fetch(r.src, { method: "HEAD" })
-        .then((res) => res.ok && (res.headers.get("content-type") ?? "").startsWith("audio") && found.add(r.src))
-        .catch(() => {}),
-    ),
-  );
+  const present = new Set(clientSettings().musicFiles ?? []);
+  for (const r of MUSIC[theme] ?? []) if (present.has(r.src)) found.add(r.src);
   if (state.theme === theme && !state.playing) emit(); // the card can now show the real first song
 }
 

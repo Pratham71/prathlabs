@@ -150,9 +150,9 @@ const SCENES: Record<string, Scene> = {
   blade: {
     palette: ["#050203", "#12060a", "#2a070c", "#5c0b12", "#a3101a", "#e3121b", "#ff5a5a", "#d9dbe0"],
     at(x, y, t, a) {
-      // the slash: one diagonal cut, drawn fast at ~3s, then it stays
+      // the slash: one diagonal cut, drawn fast at ~1.1s (with the title's red cut), then it stays
       const cut = Math.abs(y - (0.9 - 0.75 * x));
-      if (x < clamp((t - 3) / 0.22) && cut < 0.022) return cut < 0.004 ? 7 : 5.6;
+      if (x < clamp((t - 1.1) / 0.22) && cut < 0.022) return cut < 0.004 ? 7 : 5.6;
       // crowd, bouncing to the beat
       const crowd = 0.8 + 0.05 * Math.abs(Math.sin(x * a * 26)) + 0.03 * noise(x * 40, 0) - 0.012 * Math.abs(Math.sin(t * 7.2 + Math.floor(x * a * 12)));
       if (y > crowd) return 0;
@@ -164,11 +164,11 @@ const SCENES: Record<string, Scene> = {
         const on = Math.sin(t * 18 + k * 1.7) > -0.3 ? 1 : 0.25;
         if (Math.abs(ang) < 0.07) v += 2.6 * on * (1 - y * 0.6);
       }
-      // the sprinklers open at ~1.5s: red streaks falling
-      if (t > 1.5) {
+      // the sprinklers open at ~0.5s: red streaks falling
+      if (t > 0.5) {
         const col = Math.floor(x * 150);
         const speed = 0.9 + hash(col, 7) * 0.8;
-        const py = (((hash(col, 3) * 7 + (t - 1.5) * speed) % 1.2) + 1.2) % 1.2 - 0.1;
+        const py = (((hash(col, 3) * 7 + (t - 0.5) * speed) % 1.2) + 1.2) % 1.2 - 0.1;
         if (Math.abs(y - py) < 0.035 && (x * 150) % 1 < 0.4 && hash(col, 9) > 0.35) return 5 - (py - y) * 20;
       }
       return Math.min(4.5, v);
@@ -239,10 +239,10 @@ const SCENES: Record<string, Scene> = {
       return 1.2 + 3.4 * Math.pow(y / hz, 1.2);
     },
     sprite(c, w, h, t) {
-      const at = (tt: number) => ({ x: Math.round(-50 + (tt / 5.2) * (w + 100)), y: Math.round(h * 0.2 + Math.sin(tt * 1.6) * 2) });
+      const at = (tt: number) => ({ x: Math.round(-50 + (tt / 2.6) * (w + 100)), y: Math.round(h * 0.2 + Math.sin(tt * 1.6) * 2) });
       // players dropping out of the back: freefall, then the glider opens and they drift down
       for (let i = 0; i < JUMPERS; i++) {
-        const t0 = 1.3 + i * 0.42;
+        const t0 = 0.5 + i * 0.2;
         if (t < t0) continue;
         const dt = t - t0;
         const from = at(t0);

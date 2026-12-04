@@ -74,6 +74,11 @@ export const ldJson = (data: object) => JSON.stringify(data).replace(/</g, "\\u0
 export function llmsTxt(full = false) {
   const line = (p: Project) => `- [${p.name}](${site.url}/projects/${p.slug}): ${p.summary} (${p.status}; ${p.stack.join(", ")}). Source: ${p.repo}`;
   const body = (p: Project) => readFileSync(path.join(process.cwd(), "content/projects", `${p.slug}.mdx`), "utf-8").trim();
+  // the page's SYNOPSIS and fixed VERSIONS facts, as plain text after the write-up
+  const extra = (p: Project) => [
+    ...(p.install ? ["", "Install:", ...p.install.tabs.flatMap((t) => t.lines.map((l) => `- ${t.label}: \`${l}\``))] : []),
+    ...(p.facts?.length ? ["", "Facts: " + p.facts.map((f) => `${f.label} ${f.value}${f.note ? ` (${f.note})` : ""}`).join("; ") + "."] : []),
+  ];
   return [
     `# ${site.name}`,
     "",
@@ -88,7 +93,7 @@ export function llmsTxt(full = false) {
     ...site.experience.flatMap((x) => [`- ${x.role} at ${x.org}, ${x.when}`, ...x.points.map((p) => `  - ${p}`)]),
     "",
     "## Projects",
-    ...(full ? projects.flatMap((p) => [`### ${p.name}`, line(p).slice(2), "", body(p), ""]) : projects.map(line)),
+    ...(full ? projects.flatMap((p) => [`### ${p.name}`, line(p).slice(2), "", body(p), ...extra(p), ""]) : projects.map(line)),
     ...(full ? [] : [""]),
     "## Skills",
     ...site.skills.map(([k, v]) => `- ${k.replace(/^--/, "")}: ${v}`),
