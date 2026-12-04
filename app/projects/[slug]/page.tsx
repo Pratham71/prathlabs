@@ -151,11 +151,11 @@ export default async function ProjectPage({
       <Section name="SEE ALSO">
         <ul className="see-also">
           <li>
-            <a href={p.repo}>source(1)</a>
+            <a href={p.repo} target="_blank" rel="noopener noreferrer">source(1)</a>
           </li>
           {p.links?.map((l) => (
             <li key={l.href}>
-              <a href={l.href}>{l.label}</a>
+              <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
             </li>
           ))}
           <li>
